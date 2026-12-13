@@ -1,0 +1,24 @@
+# артефакты сборки — в репозиторий не нужны (место — в Releases)
+ClavdiusPreme.exe
+build/
+dist/
+release/
+*.spec.bak-*
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# локальные настройки, отчёты, заметки
+settings.json
+*.log
+сессии/
+_отчёты_тестов/
+_test/
+
+# мусор Windows
+Thumbs.db
+desktop.ini
+~$*
