@@ -1,0 +1,114 @@
+name: Release
+
+# Собирает ClavdiusPreme.exe на Windows-раннере и прикладывает его к GitHub Release.
+# Запускается при отправке тега вида v2.11.1 (или вручную: Actions → Release → Run workflow).
+# Версия берётся из auto_key.py, тег релиза всегда "v" + версия.
+# При сбое логи уходят в ветку ci-logs-windows — её можно прочитать без входа в GitHub.
+
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: 'Тег, из которого собирать (пусто — текущая ветка)'
+        required: false
+        default: ''
+
+permissions:
+  contents: write
+
+jobs:
+  windows:
+    name: Windows x64
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.inputs.tag || github.ref }}
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Версия
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force ci-logs | Out-Null
+          $v = (Select-String -Path auto_key.py -Pattern '^VERSION = "(.+)"').Matches.Groups[1].Value
+          "CL_VERSION=$v" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
+          Write-Host "версия: $v"
+          if (-not (Test-Path "docs/release-$v.md")) { throw "Нет docs/release-$v.md" }
+
+      - name: Зависимости
+        shell: pwsh
+        run: |
+          python -m pip install --upgrade pip 2>&1 | Tee-Object ci-logs\pip.log
+          python -m pip install -r requirements.txt pyinstaller 2>&1 | Tee-Object ci-logs\pip.log -Append
+          if ($LASTEXITCODE -ne 0) { throw "pip вернул $LASTEXITCODE" }
+
+      - name: Тесты
+        shell: pwsh
+        run: |
+          $failed = @()
+          foreach ($t in 'test_autokey','test_presets','test_astra_r1','test_astra_r2','test_astra_r3','test_dec11','test_dec11_r1') {
+            Write-Host "=== $t.py"
+            python -X utf8 "tests/$t.py" 2>&1 | Tee-Object -FilePath "ci-logs\$t.log"
+            if ($LASTEXITCODE -ne 0) { $failed += $t }
+          }
+          if ($failed.Count) { throw "покраснели тесты: $($failed -join ', ')" }
+
+      - name: Сборка PyInstaller
+        shell: pwsh
+        run: |
+          python -m PyInstaller --noconfirm --clean --distpath . ClavdiusPreme.spec 2>&1 | Tee-Object ci-logs\pyinstaller.log
+          if ($LASTEXITCODE -ne 0) { throw "PyInstaller вернул $LASTEXITCODE" }
+          Get-Item .\ClavdiusPreme.exe | Select-Object Name, Length
+
+      - name: Проверка запуска
+        shell: pwsh
+        run: |
+          Start-Process -FilePath .\ClavdiusPreme.exe | Out-Null
+          Start-Sleep -Seconds 15
+          $proc = Get-Process -Name ClavdiusPreme -ErrorAction SilentlyContinue
+          if (-not $proc) { throw "exe не запустился" }
+          $title = ($proc | Where-Object { $_.MainWindowTitle } | Select-Object -First 1).MainWindowTitle
+          Write-Host "окно: '$title'"
+          taskkill /IM ClavdiusPreme.exe /T /F | Out-Null
+          if (-not $title) { throw "окно не появилось" }
+
+      - name: Контрольная сумма
+        shell: pwsh
+        run: |
+          $h = (Get-FileHash .\ClavdiusPreme.exe -Algorithm SHA256).Hash
+          "$h  ClavdiusPreme.exe" | Out-File -FilePath SHA256SUMS.txt -Encoding ascii
+          Get-Content SHA256SUMS.txt | Tee-Object -FilePath ci-logs\sha256.txt
+
+      - name: Логи сбоя в ветку ci-logs
+        if: failure()
+        shell: bash
+        run: |
+          mkdir -p ci-logs
+          {
+            for f in ci-logs/*.log ci-logs/*.txt; do
+              [ -f "$f" ] && echo "===== $f" && tail -n 300 "$f"
+            done
+          } > ci-logs/all.txt 2>/dev/null || true
+          echo "run=$GITHUB_RUN_ID job=$GITHUB_JOB" >> ci-logs/all.txt
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -f ci-logs
+          git commit -q -m "ci logs $GITHUB_RUN_ID windows" || true
+          git push -f origin "HEAD:refs/heads/ci-logs-windows" || true
+
+      - name: Приложить файлы к релизу
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v${{ env.CL_VERSION }}
+          name: Clavdius preme ${{ env.CL_VERSION }}
+          body_path: docs/release-${{ env.CL_VERSION }}.md
+          files: |
+            ClavdiusPreme.exe
+            SHA256SUMS.txt
+          fail_on_unmatched_files: true
+          overwrite_files: true
