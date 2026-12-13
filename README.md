@@ -1,5 +1,11 @@
 # Clavdius preme
 
+<img src="claudius.png" align="right" width="110" alt="Значок Clavdius preme">
+
+![Версия 2.11.1](docs/badges/release.svg) ![Windows 10/11](docs/badges/platform.svg) ![Лицензия AGPL-3.0](docs/badges/license.svg) ![193 проверки](docs/badges/tests.svg)
+
+**Скачать:** [ClavdiusPreme.exe](https://github.com/AlekseyKudrya1973/AutoClicker-ClavdiusPreme/releases/download/v2.11.1/ClavdiusPreme.exe) · [контрольная сумма SHA-256](https://github.com/AlekseyKudrya1973/AutoClicker-ClavdiusPreme/releases/download/v2.11.1/SHA256SUMS.txt) · [все выпуски](https://github.com/AlekseyKudrya1973/AutoClicker-ClavdiusPreme/releases)
+
 **Автокликер для Windows.** Нажимает выбранные клавиши через заданные интервалы,
 проигрывает записанные макросы, маскируется под человека и работает в трее.
 
@@ -29,8 +35,10 @@
 
 ## Скачать
 
-Готовая программа — в разделе [**Releases**](../../releases/latest):
-`ClavdiusPreme.exe`, Windows 10/11 x64, ничего устанавливать не нужно.
+Готовая программа — один файл [`ClavdiusPreme.exe`](https://github.com/AlekseyKudrya1973/AutoClicker-ClavdiusPreme/releases/download/v2.11.1/ClavdiusPreme.exe)
+(Windows 10/11 x64), ничего устанавливать не нужно. Все выпуски —
+[**Releases**](../../releases/latest), контрольная сумма файла —
+[`SHA256SUMS.txt`](https://github.com/AlekseyKudrya1973/AutoClicker-ClavdiusPreme/releases/download/v2.11.1/SHA256SUMS.txt).
 
 **Только Windows:** программа пользуется низкоуровневым хуком клавиатуры
 (`WH_KEYBOARD_LL`), реестром и треем Windows.

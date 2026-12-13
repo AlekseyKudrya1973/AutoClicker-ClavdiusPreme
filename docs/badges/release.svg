@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="116" height="20" role="img" aria-label="release: v2.11.1">
+<title>release: v2.11.1</title>
+<linearGradient id="g" x2="0" y2="100%">
+<stop offset="0" stop-color="#fff" stop-opacity=".14"/>
+<stop offset="1" stop-color="#000" stop-opacity=".12"/>
+</linearGradient>
+<clipPath id="r"><rect width="116" height="20" rx="3" fill="#fff"/></clipPath>
+<g clip-path="url(#r)">
+<rect width="58" height="20" fill="#4a5058"/>
+<rect x="58" width="58" height="20" fill="#d97316"/>
+<rect width="116" height="20" fill="url(#g)"/>
+</g>
+<g fill="#fff" text-anchor="middle" font-family="Verdana,Geneva,DejaVu Sans,sans-serif" font-size="11">
+<text x="29.0" y="15" fill="#000" fill-opacity=".28">release</text>
+<text x="29.0" y="14">release</text>
+<text x="87.0" y="15" fill="#000" fill-opacity=".28">v2.11.1</text>
+<text x="87.0" y="14">v2.11.1</text>
+</g>
+</svg>
