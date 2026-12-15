@@ -59,8 +59,8 @@ except ImportError:
 # ================================================================ Версия
 # Меняется ТОЛЬКО когда Алекс принял изменение.
 # Формат: 1.0.3 → 1.0.4 (патч), 1.0.99 → 1.1.0 (минор), 1.9.99 → 2.0.0 (мажор).
-VERSION = "2.11.1"
-VERSION_DATE = "12 декабря 2026"
+VERSION = "2.11.2"
+VERSION_DATE = "15 декабря 2026"
 
 # ================================================================ Константы
 INPUT_KEYBOARD = 1
@@ -2249,6 +2249,7 @@ class AutoKeyApp:
         else:
             content = [("title", "Clavdius preme"), ("body", "Help unavailable")]
 
+        window._qr_images = []
         for kind, value in content:
             if kind == "title":
                 text.insert("end", value + "\n", "title")
@@ -2264,6 +2265,26 @@ class AutoKeyApp:
                 text.insert("end", value + "\n", "about_title")
             elif kind == "about_version":
                 text.insert("end", value + "\n", "about_version")
+            elif kind == "qr":
+                from PIL import ImageTk
+                for idx, (label, filename) in enumerate((
+                        ("Boosty", "qr_boosty.png"),
+                        ("Сбер" if self.lang != "en" else "Sber", "qr_sber.png"))):
+                    path = _resource_path(filename)
+                    if not os.path.exists(path):
+                        continue
+                    try:
+                        im = PILImage.open(path).convert("RGBA")
+                        im.thumbnail((150, 150), PILImage.LANCZOS)
+                        photo = ImageTk.PhotoImage(im)
+                    except Exception:
+                        continue
+                    window._qr_images.append(photo)
+                    if idx:
+                        text.insert("end", "        ")
+                    text.insert("end", label + ": ")
+                    text.image_create("end", image=photo)
+                text.insert("end", "\n")
             else:
                 text.insert("end", "\n")
 

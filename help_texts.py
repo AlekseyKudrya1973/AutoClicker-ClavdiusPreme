@@ -204,6 +204,13 @@ HELP_RU = [
     ("space", ""),
     ("body", "Автор: Алексей Кудря"),
     ("body", "Соавтор: Илья Белых"),
+    ("space", ""),
+    ("head", "Благодарность"),
+    ("space", ""),
+    ("body",
+     "Если вам понравилась программа и вы хотите отблагодарить автора, "
+     "то вы можете это сделать через QR на Boosty или Сбер."),
+    ("qr", ""),
 ]
 
 HELP_EN = [
@@ -401,4 +408,11 @@ HELP_EN = [
     ("space", ""),
     ("body", "Author: Alexey Kudrya"),
     ("body", "Co-author: Ilya Belykh"),
+    ("space", ""),
+    ("head", "Thanks"),
+    ("space", ""),
+    ("body",
+     "If you like the program and want to thank the author, you can do it "
+     "through the QR codes for Boosty or Sber."),
+    ("qr", ""),
 ]
