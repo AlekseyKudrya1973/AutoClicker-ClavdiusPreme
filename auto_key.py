@@ -2193,8 +2193,56 @@ class AutoKeyApp:
 
         window.configure(bg=palette["bg"])
 
+        # Панель с названием программы и QR-кодами справа.
+        if HAS_I18N and help_texts is not None:
+            source = help_texts.HELP_EN if self.lang == "en" else help_texts.HELP_RU
+            help_title = next((value for kind, value in source if kind == "title"),
+                              self.tr("app_title"))
+            help_sub = next((value for kind, value in source if kind == "sub"), "")
+        else:
+            help_title = self.tr("app_title")
+            help_sub = ""
+        window._qr_images = []
+        window._qr_labels = []
+        head = tk.Frame(window, bg=palette["entry_bg"])
+        head.pack(fill="x", padx=16, pady=(14, 0))
+        titles_head = tk.Frame(head, bg=palette["entry_bg"])
+        titles_head.pack(side="left", fill="x", expand=True)
+        tk.Label(titles_head, text=help_title, bg=palette["entry_bg"],
+                 fg=palette.get("title", palette["fg"]),
+                 font=("Segoe UI", 18, "bold"), anchor="w").pack(fill="x", pady=(8, 0))
+        if help_sub:
+            tk.Label(titles_head, text=help_sub, bg=palette["entry_bg"],
+                     fg=palette["muted"], font=("Segoe UI", 10),
+                     anchor="w").pack(fill="x")
+        qr_box = tk.Frame(head, bg=palette["entry_bg"])
+        qr_box.pack(side="right", padx=(8, 10), pady=(4, 4))
+        suffix = "_orange" if resolve_theme(self.theme) == "light" else ""
+        from PIL import ImageTk
+        for label, filename in (("Boosty", f"qr_boosty{suffix}.png"),
+                                ("Сбер" if self.lang != "en" else "Sber",
+                                 f"qr_sber{suffix}.png")):
+            path = _resource_path(filename)
+            if not os.path.exists(path):
+                continue
+            try:
+                im = PILImage.open(path).convert("RGBA")
+                im.thumbnail((80, 80), PILImage.LANCZOS)
+                photo = ImageTk.PhotoImage(im)
+            except Exception:
+                continue
+            window._qr_images.append(photo)
+            block = tk.Frame(qr_box, bg=palette["entry_bg"])
+            block.pack(side="left", padx=(0, 10))
+            lbl = tk.Label(block, text=label, bg=palette["entry_bg"],
+                           fg=palette["accent"], font=("Segoe UI", 9, "bold"))
+            lbl.pack()
+            window._qr_labels.append(lbl)
+            tk.Label(block, image=photo, bg=palette["entry_bg"], bd=0).pack(pady=(2, 0))
+        tk.Frame(window, bg=palette["border"], height=1).pack(fill="x", padx=16)
+
         text_frame = ttk.Frame(window)
-        text_frame.pack(fill="both", expand=True, padx=16, pady=(14, 6))
+        text_frame.pack(fill="both", expand=True, padx=16, pady=(8, 6))
 
         text = tk.Text(
             text_frame,
@@ -2249,13 +2297,13 @@ class AutoKeyApp:
         else:
             content = [("title", "Clavdius preme"), ("body", "Help unavailable")]
 
-        window._qr_images = []
+        # Заголовок и подзаголовок уже в верхней панели.
+        content = [item for item in content if item[0] not in ("title", "sub")]
+        while content and content[0][0] == "space":
+            content.pop(0)
+
         for kind, value in content:
-            if kind == "title":
-                text.insert("end", value + "\n", "title")
-            elif kind == "sub":
-                text.insert("end", value + "\n", "sub")
-            elif kind == "head":
+            if kind == "head":
                 text.insert("end", value + "\n", "head")
             elif kind == "body":
                 text.insert("end", value + "\n", "body")
@@ -2265,26 +2313,6 @@ class AutoKeyApp:
                 text.insert("end", value + "\n", "about_title")
             elif kind == "about_version":
                 text.insert("end", value + "\n", "about_version")
-            elif kind == "qr":
-                from PIL import ImageTk
-                for idx, (label, filename) in enumerate((
-                        ("Boosty", "qr_boosty.png"),
-                        ("Сбер" if self.lang != "en" else "Sber", "qr_sber.png"))):
-                    path = _resource_path(filename)
-                    if not os.path.exists(path):
-                        continue
-                    try:
-                        im = PILImage.open(path).convert("RGBA")
-                        im.thumbnail((150, 150), PILImage.LANCZOS)
-                        photo = ImageTk.PhotoImage(im)
-                    except Exception:
-                        continue
-                    window._qr_images.append(photo)
-                    if idx:
-                        text.insert("end", "        ")
-                    text.insert("end", label + ": ")
-                    text.image_create("end", image=photo)
-                text.insert("end", "\n")
             else:
                 text.insert("end", "\n")
 
